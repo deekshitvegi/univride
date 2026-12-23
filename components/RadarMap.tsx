@@ -1,9 +1,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 import { Ride, RideType, Location } from '../types';
 
-// Declare Leaflet global
-declare const L: any;
 
 interface RadarMapProps {
   rides: Ride[];
@@ -25,16 +25,10 @@ export const RadarMap: React.FC<RadarMapProps> = ({ rides, userLocation, onRideC
     mapInstanceRef.current?.remove();
     mapInstanceRef.current = null;
   }, []);
+  const userMarkerRef = useRef<any>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Safety check: Ensure Leaflet is loaded
-    if (typeof L === 'undefined') {
-        console.error("Leaflet (L) is not defined. Map cannot render.");
-        setError("Map visualization unavailable (Library not loaded).");
-        return;
-    }
-
     if (!mapContainerRef.current) return;
 
     try {
@@ -67,8 +61,16 @@ export const RadarMap: React.FC<RadarMapProps> = ({ rides, userLocation, onRideC
             iconAnchor: [8, 8]
         });
 
-        L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(mapInstanceRef.current);
+        userMarkerRef.current = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(mapInstanceRef.current);
+
+        // Start with every ride in view; on phones the lower two thirds sit under the sheet
+        if (rides.length) {
+            const covered = window.innerWidth < 768 ? mapContainerRef.current.clientHeight * 0.66 : 30;
+            map.fitBounds(L.latLngBounds(rides.flatMap(r => [[r.from.lat, r.from.lng], [r.to.lat, r.to.lng]] as [number, number][])),
+                { paddingTopLeft: [30, window.innerWidth < 768 ? 70 : 30], paddingBottomRight: [30, covered], animate: false });
         }
+        }
+        userMarkerRef.current.setLatLng([userLocation.lat, userLocation.lng]);
 
         // Clear old layers
         layersRef.current.forEach(l => l.remove());
@@ -136,6 +138,7 @@ export const RadarMap: React.FC<RadarMapProps> = ({ rides, userLocation, onRideC
             // Small dot for destination
             const endIcon = L.divIcon({
                 html: `<div class="w-3 h-3 border-2 rounded-full shadow-sm cursor-pointer" style="background-color: ${color}; border-color: white;"></div>`,
+                className: 'custom-marker',
                 iconSize: [12, 12],
                 iconAnchor: [6, 6]
             });
@@ -146,21 +149,18 @@ export const RadarMap: React.FC<RadarMapProps> = ({ rides, userLocation, onRideC
 
             const clickHandler = () => {
                 onRideClick(ride);
-                // Fly to Bounds
-                const bounds = L.latLngBounds([ride.from.lat, ride.from.lng], [ride.to.lat, ride.to.lng]);
-                mapInstanceRef.current.flyToBounds(bounds, { paddingBottomRight: [0, 300], paddingTopLeft: [0, 50] });
             };
 
             startMarker.on('click', clickHandler);
             endMarker.on('click', clickHandler);
 
             // Draw Route
-            let routeLine;
+            let routeLine: L.Polyline;
             const routeOptions = {
                 color: color,
                 weight: weight,
                 opacity: opacity,
-                lineJoin: 'round',
+                lineJoin: 'round' as const,
                 dashArray: dashArray, // Solid for Driver, Dashed for Rider
                 className: 'cursor-pointer' // Add pointer cursor to line
             };
@@ -198,6 +198,14 @@ export const RadarMap: React.FC<RadarMapProps> = ({ rides, userLocation, onRideC
 
   }, [rides, userLocation, onRideClick, selectedRideId]);
 
+  // Bring the selected route into view, whether it was picked on the map or in the list
+  useEffect(() => {
+    const ride = rides.find(r => r.id === selectedRideId);
+    if (!ride || !mapInstanceRef.current) return;
+    mapInstanceRef.current.flyToBounds(L.latLngBounds([ride.from.lat, ride.from.lng], [ride.to.lat, ride.to.lng]),
+      { paddingBottomRight: [40, 380], paddingTopLeft: [40, 80], duration: 0.6 });
+  }, [selectedRideId]);
+
   if (error) {
       return (
         <div className={`relative bg-slate-100 flex items-center justify-center text-slate-400 ${className}`}>
@@ -214,26 +222,10 @@ export const RadarMap: React.FC<RadarMapProps> = ({ rides, userLocation, onRideC
     <div className={`relative bg-slate-200 z-0 transition-all ${className}`}>
        <div ref={mapContainerRef} className="w-full h-full z-0" />
        
-       {/* Improved Legend */}
-       <div className="hidden md:flex absolute bottom-8 right-6 z-[400] bg-white/95 backdrop-blur p-3 rounded-2xl border border-slate-100 shadow-lg pointer-events-none flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-6 h-6 bg-emerald-500 rounded-full text-white shadow-sm">
-                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
-            </div>
-            <div>
-                <p className="text-[10px] font-bold text-slate-700 uppercase">Driver (Offer)</p>
-                <p className="text-[10px] text-slate-400 leading-none">Solid Line</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-6 h-6 bg-violet-500 rounded-full text-white shadow-sm">
-                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
-            </div>
-             <div>
-                <p className="text-[10px] font-bold text-slate-700 uppercase">Rider (Request)</p>
-                <p className="text-[10px] text-slate-400 leading-none">Dashed Line</p>
-            </div>
-          </div>
+       
+       <div className="hidden md:flex absolute top-4 right-4 z-[400] bg-white/95 backdrop-blur px-3 py-2.5 rounded-xl border border-slate-200 shadow pointer-events-none flex-col gap-1.5">
+          <p className="flex items-center gap-2 text-xs font-medium text-slate-700"><span className="w-6 border-t-[3px] border-emerald-500" />Driver</p>
+          <p className="flex items-center gap-2 text-xs font-medium text-slate-700"><span className="w-6 border-t-[3px] border-dashed border-violet-500" />Needs a ride</p>
       </div>
     </div>
   );

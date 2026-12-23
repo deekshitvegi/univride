@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import '@fontsource-variable/inter';
 import './index.css';
 
 // Lazy load App so import errors are caught by ErrorBoundary
@@ -92,4 +93,11 @@ try {
     );
 } catch (e) {
     renderStartupError(e);
+}
+
+// Offline support for the installed app. Production only, so development never serves stale files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Offline mode unavailable', e));
+  });
 }

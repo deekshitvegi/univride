@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>UniRide - Student Carpool</title>
     <meta name="description" content="UniRide helps university students share rides, split costs, and coordinate safe carpools." />
     <meta name="theme-color" content="#2563eb" />
@@ -11,22 +11,14 @@
     <meta name="apple-mobile-web-app-title" content="UniRide" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <link rel="apple-touch-icon" href="./icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-    
-    
-    <!-- Leaflet CSS & JS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    
+    <link rel="apple-touch-icon" href="./icon-180.png" />
+
     <!-- CRITICAL: Raw Error Handler for White Screens -->
     <script>
       // 1. Catch Script Loading Errors (404s) - Must use capturing phase (true)
       window.addEventListener('error', function(e) {
-        // Check if the error is from a script or link tag (Resource loading failure)
-        if (e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) {
+        // Check if the error is from a script tag (Resource loading failure)
+        if (e.target && e.target.tagName === 'SCRIPT') {
            const root = document.getElementById('root');
            if (root && root.innerHTML.includes('Loading UniRide')) {
              root.innerHTML = `

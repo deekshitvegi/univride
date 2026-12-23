@@ -41,11 +41,12 @@ export interface Ride {
   verificationCode?: string; // New: 4-digit PIN for anti-cheat completion
   passenger?: User; // New: The user who booked the ride (for tracking collusion)
   bookedAt?: number; // New: Timestamp when booked (for time locking)
+  departsAt?: number; // Departure timestamp; absent on rides saved by older versions
+  completedAt?: number;
   
   // New Fields
   tripDistance: number; // Real driving miles
   tripDuration: string; // Real driving time
-  trafficLevel: 'LOW' | 'MODERATE' | 'HEAVY'; 
   routeGeometry?: any; // Encoded polyline or coordinate array for the map
 }
 
@@ -57,17 +58,9 @@ export interface ChatMessage {
   isSystem?: boolean;
 }
 
-export interface ChatSummary {
-  id: string;
-  otherUser: User;
-  lastMessage: string;
-  timestamp: string;
-  unread: boolean;
-}
-
 export enum ViewState {
   HOME = 'HOME',
-  CREATE = 'CREATE',
+  MESSAGES = 'MESSAGES',
   CHAT = 'CHAT',
   PROFILE = 'PROFILE'
 }

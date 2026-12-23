@@ -1,5 +1,5 @@
 
-import { User, Ride, RideType, ChatSummary } from './types';
+import { User, Ride, RideType, ChatMessage } from './types';
 
 // COORDS DICTIONARY - Expanded for better coverage
 export const DFW_LOCATIONS: Record<string, { lat: number, lng: number, defaultAddress: string }> = {
@@ -28,7 +28,7 @@ export const DFW_LOCATIONS: Record<string, { lat: number, lng: number, defaultAd
 export const CURRENT_USER: User = {
   id: 'u_me',
   name: 'Alex Smith',
-  avatarUrl: 'https://picsum.photos/200/200?random=1',
+  avatarUrl: '',
   university: 'UT Arlington',
   bio: 'CS Major. I drive a Honda Civic. Love coffee and podcasts!',
   trustScore: 92,
@@ -47,7 +47,7 @@ export const MOCK_USERS: User[] = [
   {
     id: 'u_1',
     name: 'Sarah Jenkins',
-    avatarUrl: 'https://picsum.photos/200/200?random=2',
+    avatarUrl: '',
     university: 'UNT Denton',
     bio: 'Psychology student. Always on time!',
     trustScore: 98,
@@ -64,7 +64,7 @@ export const MOCK_USERS: User[] = [
   {
     id: 'u_2',
     name: 'Mike Chen',
-    avatarUrl: 'https://picsum.photos/200/200?random=3',
+    avatarUrl: '',
     university: 'UT Dallas',
     bio: 'Commuting from Richardson. Music lover.',
     trustScore: 45, 
@@ -81,7 +81,7 @@ export const MOCK_USERS: User[] = [
   {
     id: 'u_3',
     name: 'Emily Ross',
-    avatarUrl: 'https://picsum.photos/200/200?random=4',
+    avatarUrl: '',
     university: 'SMU',
     bio: 'Just looking for safe rides to campus.',
     trustScore: 88,
@@ -94,6 +94,30 @@ export const MOCK_USERS: User[] = [
         lat: 32.8412, 
         lng: -96.7845 
     },
+  },
+  {
+    id: 'u_4',
+    name: 'Priya Nair',
+    avatarUrl: '',
+    university: 'UT Arlington',
+    bio: 'Nursing major. Early classes, quiet car.',
+    trustScore: 95,
+    ridesCompleted: 31,
+    cancellations: 0,
+    isVerifiedStudent: true,
+    location: { name: 'UTA Campus', address: '701 S Nedderman Dr, Arlington, TX 76019', lat: 32.7292, lng: -97.1152 },
+  },
+  {
+    id: 'u_5',
+    name: 'Diego Ramos',
+    avatarUrl: '',
+    university: 'UNT Denton',
+    bio: 'Jazz studies. Usually travelling with a trumpet.',
+    trustScore: 84,
+    ridesCompleted: 12,
+    cancellations: 1,
+    isVerifiedStudent: true,
+    location: { name: 'UNT Union', address: '1155 Union Cir, Denton, TX 76203', lat: 33.2075, lng: -97.1526 },
   }
 ];
 
@@ -120,8 +144,7 @@ export const MOCK_RIDES: Ride[] = [
     status: 'OPEN',
     description: 'Heading back after class. Smooth jazz listener.',
     tripDistance: 0, 
-    tripDuration: 'Loading...',
-    trafficLevel: 'LOW'
+    tripDuration: ''
   },
   {
     id: 'r_2',
@@ -145,8 +168,7 @@ export const MOCK_RIDES: Ride[] = [
     status: 'OPEN',
     description: 'Need to catch a concert.',
     tripDistance: 0,
-    tripDuration: 'Loading...',
-    trafficLevel: 'HEAVY'
+    tripDuration: ''
   },
   {
     id: 'r_3',
@@ -170,8 +192,49 @@ export const MOCK_RIDES: Ride[] = [
     status: 'OPEN',
     description: 'Short hop.',
     tripDistance: 0,
-    tripDuration: 'Loading...',
-    trafficLevel: 'LOW'
+    tripDuration: ''
+  },
+  {
+    id: 'r_4',
+    host: MOCK_USERS[3],
+    type: RideType.OFFER,
+    from: { name: 'Arlington (UTA)', address: '701 S Nedderman Dr, Arlington, TX', lat: 32.7292, lng: -97.1152 },
+    to: { name: 'Dallas (West End)', address: 'West End, Dallas, TX', lat: 32.781, lng: -96.806 },
+    time: '5:30 PM',
+    price: 14,
+    seats: 3,
+    status: 'OPEN',
+    description: 'Driving home after lab. Room for bags.',
+    tripDistance: 0,
+    tripDuration: ''
+  },
+  {
+    id: 'r_5',
+    host: MOCK_USERS[4],
+    type: RideType.REQUEST,
+    from: { name: 'Denton (UNT)', address: '1155 Union Cir, Denton, TX', lat: 33.2075, lng: -97.1526 },
+    to: { name: 'Dallas (West End)', address: 'West End, Dallas, TX', lat: 32.781, lng: -96.806 },
+    time: '6:00 PM',
+    price: 22,
+    seats: 1,
+    status: 'OPEN',
+    description: 'Gig downtown. One trumpet case.',
+    tripDistance: 0,
+    tripDuration: ''
+  },
+  {
+    id: 'r_6',
+    host: MOCK_USERS[3],
+    type: RideType.OFFER,
+    from: { name: 'Arlington (UTA)', address: '701 S Nedderman Dr, Arlington, TX', lat: 32.7292, lng: -97.1152 },
+    to: { name: 'Denton (UNT)', address: '1155 Union Cir, Denton, TX', lat: 33.2075, lng: -97.1526 },
+    time: '8:30 AM',
+    price: 20,
+    seats: 2,
+    status: 'OPEN',
+    description: 'Visiting a friend at UNT.',
+    tripDistance: 0,
+    tripDuration: ''
   }
 ];
 
@@ -188,8 +251,7 @@ export const MOCK_RIDE_HISTORY: Ride[] = [
     seats: 3,
     status: 'COMPLETED',
     tripDistance: 20.5,
-    tripDuration: '30 min',
-    trafficLevel: 'MODERATE'
+    tripDuration: '30 min'
   },
   {
     id: 'h_2',
@@ -203,8 +265,7 @@ export const MOCK_RIDE_HISTORY: Ride[] = [
     seats: 1,
     status: 'COMPLETED',
     tripDistance: 22.1,
-    tripDuration: '25 min',
-    trafficLevel: 'LOW'
+    tripDuration: '25 min'
   },
   {
     id: 'h_3',
@@ -218,8 +279,7 @@ export const MOCK_RIDE_HISTORY: Ride[] = [
     seats: 2,
     status: 'COMPLETED',
     tripDistance: 18.2,
-    tripDuration: '28 min',
-    trafficLevel: 'HEAVY'
+    tripDuration: '28 min'
   },
   {
     id: 'h_4',
@@ -233,34 +293,21 @@ export const MOCK_RIDE_HISTORY: Ride[] = [
     seats: 2,
     status: 'CANCELLED',
     tripDistance: 18.2,
-    tripDuration: '25 min',
-    trafficLevel: 'LOW'
+    tripDuration: '25 min'
   }
 ];
 
-export const MOCK_CHAT_HISTORY: ChatSummary[] = [
-    {
-        id: 'c_1',
-        otherUser: MOCK_USERS[0], // Sarah
-        lastMessage: "Great! See you at the Union Circle stop.",
-        timestamp: "2h ago",
-        unread: true
-    },
-    {
-        id: 'c_2',
-        otherUser: MOCK_USERS[1], // Mike
-        lastMessage: "Thanks for the ride man, really appreciate it.",
-        timestamp: "1d ago",
-        unread: false
-    },
-    {
-        id: 'c_3',
-        otherUser: MOCK_USERS[2], // Emily
-        lastMessage: "Are you still going to Dallas tomorrow?",
-        timestamp: "3d ago",
-        unread: false
-    }
-];
+const HOUR = 3600000;
+
+/** Starter conversations, keyed by the other person's id. */
+export const SAMPLE_CHATS = (now: number): Record<string, ChatMessage[]> => ({
+  u_1: [
+    { id: 's_1', senderId: 'u_me', text: 'Is the Union Circle stop okay for pickup?', timestamp: now - 3 * HOUR },
+    { id: 's_2', senderId: 'u_1', text: 'Great! See you at the Union Circle stop.', timestamp: now - 2 * HOUR },
+  ],
+  u_2: [{ id: 's_3', senderId: 'u_2', text: 'Thanks for the ride, really appreciate it.', timestamp: now - 26 * HOUR }],
+  u_3: [{ id: 's_4', senderId: 'u_3', text: 'Are you still going to Dallas tomorrow?', timestamp: now - 74 * HOUR }],
+});
 
 export const SYSTEM_INSTRUCTION = `
 You are an AI assistant for a student ridesharing app called "UniRide".

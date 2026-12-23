@@ -1,23 +1,36 @@
-# UniRide 🎓🚖
+# UniRide
 
-A smart social ridesharing platform designed specifically for university students. UniRide helps students coordinate safe, affordable carpools using trust scores, real-time routing, and AI-powered matchmaking.
+A carpool app for university students in North Texas. It runs as a website and installs as an app on phones and computers.
 
-## 🚀 Features
+> **Demo status:** there is no server yet. Everything is saved in the visitor's own browser, the other
+> students are samples, and their booking replies are automatic. Two real people cannot see each other's
+> rides or messages until a backend and student sign-in are added.
 
-*   **Smart Ride Matching:** Toggle between "Driver" (Offer) and "Passenger" (Request) modes.
-*   **Trust & Safety:** Reputation system with Trust Scores. Anti-cheat verification using secure 4-digit PINs at drop-off.
-*   **Interactive Map:** Visualizes routes with realistic curves and traffic simulation using OSRM.
-*   **Live Chat:** Real-time negotiation with automated booking confirmations and role-based actions.
-*   **Profile System:** Track ride history, verification status, and recent messages.
+## Features
 
-## 🛠️ Tech Stack
+* **Trip planner:** post a ride or a request with place autocomplete, date, time, and seats. You can also type
+  a sentence such as "Denton to Irving tomorrow 2pm".
+* **Ride matching:** pairs drivers with riders whose pickup and drop-off are each within 10 miles and who leave
+  within 3 hours of each other, ranked by distance, time, and trust score (`lib/matching.ts`).
+* **Booking and messages:** request, confirm, chat, and cancel. There is one conversation per person, with unread badges.
+* **PIN check:** the rider's 4-digit PIN completes the trip. Completing earns 1 trust point, once per pair of people.
+  Cancelling on someone costs 5.
+* **Map:** road routes from OSRM on OpenStreetMap.
+* **Works offline:** the app opens without a connection. The map and new routes need one.
 
-*   **Frontend:** React, TypeScript, Tailwind CSS (compiled at build time)
-*   **Mapping:** Leaflet.js, OSRM (Open Source Routing Machine)
-*   **AI:** Google Gemini API (for parsing requests and smart replies)
-*   **State:** LocalStorage persistence (No backend required for demo)
+## Project layout
 
-## 📦 How to Run Locally
+| Path | Contents |
+| --- | --- |
+| `App.tsx` | App state, navigation, and booking actions |
+| `components/` | Screens and shared UI |
+| `lib/` | Matching, booking rules, time, trip parsing, and saved data, with tests in `lib/lib.test.ts` |
+| `services/geminiService.ts` | Optional AI parsing and reply suggestions |
+| `constants.ts` | Sample students and rides, and the built-in place list |
+
+Built with React, TypeScript, Tailwind CSS, Leaflet, and Vite.
+
+## How to Run Locally
 
 1.  **Install dependencies:**
     ```bash
@@ -32,9 +45,11 @@ A smart social ridesharing platform designed specifically for university student
 3.  **Open in Browser:**
     Navigate to `http://localhost:3000`
 
+Run the tests with `npm test`, and the production build with `npm run build`.
+
 ---
 
-## 🌐 Deploying as a Website
+## Deploying as a Website
 
 UniRide is a static site, so it runs on GitHub Pages with no server.
 
@@ -45,14 +60,14 @@ UniRide is a static site, so it runs on GitHub Pages with no server.
 You can also run it by hand from the **Actions** tab ("Deploy to GitHub Pages" → Run workflow).
 `vite.config.ts` uses `base: './'`, so the same build works at any URL path.
 
-## 📱 Installing as an App
+## Installing as an App
 
 The site ships a web app manifest, so phones and desktop browsers can install it:
 
 * **iPhone (Safari):** Share → *Add to Home Screen*
 * **Android / desktop Chrome:** menu → *Install app*
 
-## 🔑 AI Features (optional)
+## AI Features (optional)
 
 Smart ride parsing and suggested replies use the Gemini API. Without a key the app still works and
 falls back to built-in parsing. To enable them locally, create `.env.local`:
